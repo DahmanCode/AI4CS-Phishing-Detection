@@ -4,7 +4,6 @@
 
 A university project exploring the impact of Artificial Intelligence on cybersecurity, focusing on phishing attacks, Generative AI, and Machine Learning-based detection.
 
-**Institution:** École Supérieure de Technologie de Guelmim – Université Ibn Zohr  
 **Academic Year:** 2026–2027  
 **Status:** Work in Progress
 
