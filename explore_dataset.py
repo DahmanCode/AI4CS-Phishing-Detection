@@ -1,72 +1,94 @@
+
 import pandas as pd
 
-# Load the dataset
-df = pd.read_parquet("datasets/raw/emails.parquet")
+# 1. Load the dataset
+file_path = "datasets/raw/emails.parquet"
+df = pd.read_parquet(file_path)
 
-# Display basic information
-print("Dataset shape:", df.shape)
+# 2. Dataset dimensions
+print("\n===== DATASET SHAPE =====")
+print(df.shape)
 
-print("\nFirst 5 emails:")
+# 3. Column names
+print("\n===== COLUMNS =====")
+print(df.columns.tolist())
+
+# 4. First five records
+print("\n===== FIRST 5 ROWS =====")
 print(df.head())
 
-print("\nColumn information:")
-print(df.info())
+# 5. Data types
+print("\n===== DATA TYPES =====")
+print(df.dtypes)
 
-print("\nMissing values:")
+# 6. Missing values
+print("\n===== MISSING VALUES =====")
 print(df.isnull().sum())
 
-print("\nLabel distribution:")
-print(df["label"].value_counts())
-
-print("\nDuplicate rows:")
+# 7. Duplicate records
+print("\n===== DUPLICATES =====")
 print(df.duplicated().sum())
 
-# Missing values as percentages
-print("\nMissing values (%):")
-print((df.isnull().mean() * 100).round(2))
+# 8. Statistical overview
+print("\n===== DATASET INFORMATION =====")
+df.info()
 
-# Email text length
-df["text_length"] = df["text"].str.len()
 
-print("\nEmail text length:")
-print(df["text_length"].describe())
+# 9. Distribution of labels
+print("\n===== LABEL DISTRIBUTION =====")
+print(df["label"].value_counts())
 
-# Distribution by dataset source
-print("\nEmails by source:")
-print(df["dataset_name"].value_counts())
+# 10. Distribution in percentage
+print("\n===== LABEL PERCENTAGES =====")
+print(df["label"].value_counts(normalize=True) * 100)
 
-# Labels by dataset source
-print("\nLabels by source:")
+# 11. Unique label values
+print("\n===== UNIQUE LABELS =====")
+print(df["label"].unique())
+
+# 12. URL column examples
+print("\n===== URL COLUMN EXAMPLES =====")
+print(df["urls"].head(15))
+
+
+# 13. Analyze URL values
+print("\n===== URL VALUE COUNTS =====")
+print(df["urls"].value_counts(dropna=False))
+
+# 14. Check empty email text
+print("\n===== EMPTY EMAIL TEXT =====")
+print((df["text"].str.strip() == "").sum())
+
+# 15. Check empty subjects
+print("\n===== EMPTY SUBJECTS =====")
+print((df["subject"].str.strip() == "").sum())
+
+# 16. Compare labels by dataset source
+print("\n===== LABELS BY DATASET SOURCE =====")
 print(pd.crosstab(df["dataset_name"], df["label"]))
 
-# Average email length by label
-print("\nAverage email length by label:")
-print(df.groupby("label")["text_length"].mean())
 
-# 1. Empty email bodies
-empty_text = df["text"].str.strip().eq("").sum()
+# 13. Inspect sample emails for each label
+print("\n===== EXAMPLES: LABEL 0 =====")
 
-print("\nEmpty email bodies:", empty_text)
+for _, row in df[df["label"] == 0].head(3).iterrows():
+    print("\nSubject:", row["subject"][:150])
+    print("Text:", row["text"][:300])
 
-# 2. Extremely long emails
-print("\nEmail length percentiles:")
-print(df["text_length"].quantile([0.90, 0.95, 0.99, 0.999]))
+print("\n===== EXAMPLES: LABEL 1 =====")
 
-# Count emails longer than 10,000 characters
-long_emails = (df["text_length"] > 10000).sum()
+for _, row in df[df["label"] == 1].head(3).iterrows():
+    print("\nSubject:", row["subject"][:150])
+    print("Text:", row["text"][:300])
 
-print("\nEmails longer than 10,000 characters:", long_emails)
 
-# 3. Label percentages by source
-print("\nLabel percentages by source:")
+# 14. Class distribution by dataset source (%)
+print("\n===== LABEL PERCENTAGES BY SOURCE =====")
+
 print(
     pd.crosstab(
         df["dataset_name"],
         df["label"],
         normalize="index"
-    ).round(3) * 100
+    ) * 100
 )
-
-
-
-
