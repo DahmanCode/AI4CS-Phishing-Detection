@@ -1,45 +1,52 @@
-# AI4CS: Phishing Detection in the Age of Generative AI
+# AI4CS : Détection des courriels de phishing et de spam à l'aide de l'intelligence artificielle
 
-**Artificial Intelligence for Cybersecurity (AI4CS)**
-
-A university project exploring the impact of Artificial Intelligence on cybersecurity, focusing on phishing attacks, Generative AI, and Machine Learning-based detection.
-
-**Academic Year:** 2026–2027  
-**Status:** Work in Progress
 
 ## 1. Introduction
 
-Phishing is a social engineering attack in which an attacker impersonates a trusted entity to manipulate victims into revealing sensitive information or performing unsafe actions.
+Le phishing (hameçonnage) est une technique d'ingénierie sociale qui consiste à usurper l'identité d'une personne ou d'un organisme de confiance afin d'inciter une victime à divulguer des informations sensibles ou à effectuer une action dangereuse.
 
-The development of Generative AI introduces new challenges to this threat. AI can generate convincing, personalized messages at scale, making some traditional phishing indicators less reliable.
+Le développement de l'intelligence artificielle générative introduit de nouveaux défis : elle peut faciliter la production de messages frauduleux convaincants et personnalisés.
 
-This project explores both the offensive threat landscape and defensive applications of AI.
+Ce projet étudie l'utilisation de l'intelligence artificielle et du Machine Learning pour analyser et classifier les courriels.
 
-## 2. Objectives
+**Précision sur les données :** la classe 0 représente les courriels légitimes (ham), tandis que la classe 1 regroupe les courriels de phishing et de spam. Le modèle ne distingue donc pas nécessairement le phishing du spam commercial.
 
-- Understand Artificial Intelligence and Machine Learning fundamentals.
-- Study traditional phishing and spear-phishing.
-- Analyze the impact of Generative AI on phishing attacks.
-- Explore Machine Learning techniques for phishing detection.
-- Evaluate detection performance and limitations.
-- Understand human and organizational security measures.
+## 2. Objectifs
 
-## 3. Project Topics
+- Comprendre les fondamentaux de l'intelligence artificielle et du Machine Learning.
+- Étudier le phishing et le spear-phishing.
+- Analyser l'impact de l'IA générative sur les attaques par courriel.
+- Explorer les méthodes de détection fondées sur le Machine Learning.
+- Entraîner et évaluer un modèle de classification.
+- Analyser les faux positifs et les faux négatifs.
+- Étudier la capacité de généralisation du modèle à de nouvelles sources de données.
 
-1. Generative AI and large-scale personalization of phishing.
-2. Weakening of traditional detection indicators.
-3. Machine Learning approaches to phishing detection.
-4. Human awareness and organizational defense.
+## 3. Travaux pratiques
 
-## 4. Practical Work
+La partie pratique comprend :
 
-The practical component will include:
+- Téléchargement et exploration du jeu de données.
+- Validation et prétraitement des données.
+- Extraction des caractéristiques textuelles avec TF-IDF.
+- Entraînement d'un modèle Logistic Regression.
+- Évaluation avec Accuracy, Precision, Recall, F1-score et ROC-AUC.
+- Étude des seuils de décision.
+- Évaluation sur une source absente de l'entraînement.
 
-- Dataset exploration using Python.
-- Data preprocessing and feature extraction.
-- Machine Learning classification.
-- Model evaluation using precision, recall, and F1-score.
-- Analysis of false positives and false negatives.
+## 4. Jeu de données
+
+Le projet utilise le jeu de données Hugging Face :
+
+`puyang2025/seven-phishing-email-datasets`
+
+- Configuration utilisée : `train`
+- Nombre d'enregistrements : 162 413
+- Nombre de sources : 7
+- Étiquettes : 0 (légitime), 1 (phishing/spam)
+
+Sources : Assassin, CEAS-08, Enron, Ling, TREC-05, TREC-06 et TREC-07.
+
+Les données sont conservées localement et exclues du dépôt Git.
 
 ## 5. Technologies
 
@@ -49,16 +56,56 @@ The practical component will include:
 - NumPy
 - Scikit-learn
 - Matplotlib
-- Git and GitHub
+- Git et GitHub
 
-## 6. Repository Structure
+## 6. Résultats expérimentaux
 
-Documentation, notebooks, source code, datasets, results, and presentation materials will be organized into separate directories as the project develops.
+### Découpage aléatoire stratifié
 
-## 7. Responsible Use
+- Accuracy : **97,71 %**
+- ROC-AUC : **0,9969**
 
-All practical demonstrations will be conducted for educational and defensive purposes. No real credentials or private information will be collected, and no phishing campaigns will be deployed against real users.
+### Évaluation par source — TREC-07
 
-## 8. Project Status
+Le modèle est entraîné sur six sources et testé exclusivement sur TREC-07.
 
-This repository is continuously evolving alongside the university AI4CS module.
+- Données d'entraînement : 119 445 courriels
+- Données de test : 42 964 courriels
+- Accuracy : **90,45 %**
+- ROC-AUC : **0,9657**
+- F1-score de la classe 1 au seuil de 0,5 : **0,91**
+
+Cette expérience montre que les performances diminuent lorsque le modèle est évalué sur une source absente de l'entraînement. Cela souligne l'importance de mesurer la généralisation du modèle.
+
+### Étude du seuil de décision sur TREC-07
+
+| Seuil | Précision | Rappel | F1-score |
+|---:|---:|---:|---:|
+| 0,3 | 0,8988 | 0,9429 | 0,9203 |
+| 0,4 | 0,9140 | 0,9212 | 0,9176 |
+| 0,5 | 0,9257 | 0,8977 | 0,9115 |
+| 0,6 | 0,9389 | 0,8673 | 0,9017 |
+| 0,7 | 0,9546 | 0,8239 | 0,8845 |
+
+Un seuil plus faible augmente le rappel, mais peut également augmenter les faux positifs. Cette comparaison est exploratoire : le choix final du seuil devra être réalisé sur un jeu de validation indépendant.
+
+## 7. Structure du dépôt
+
+Le dépôt est organisé en plusieurs dossiers :
+
+- `datasets/` : données brutes et prétraitées.
+- `docs/` : documentation théorique et méthodologique.
+- `notebooks/` : expérimentations Jupyter.
+- `presentation/` : supports de présentation.
+- `results/` : résultats et visualisations.
+- `src/` : scripts Python.
+
+Les scripts de téléchargement et d'exploration sont également disponibles à la racine.
+
+## 8. Utilisation responsable
+
+Ce projet est réalisé dans un cadre universitaire, pédagogique et défensif. Il vise à étudier les méthodes de détection et leurs limites. Aucune campagne de phishing ne sera déployée contre des utilisateurs réels et aucun véritable identifiant ne sera collecté.
+
+## 9. État du projet
+
+Le projet est en cours de développement. Les prochaines étapes concernent l'approfondissement de l'évaluation, l'analyse des erreurs, la création de visualisations et l'amélioration de la documentation technique.
