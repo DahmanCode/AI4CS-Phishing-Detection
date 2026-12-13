@@ -1,23 +1,17 @@
 # Documentation
 
-This directory contains the technical documentation and project notes for the AI4CS – Phishing Detection project.
+Ce dossier contient la documentation technique et les notes du projet **AI4CS – Phishing Detection**.
 
-## Contents
+## Contenu
 
-| File | Description |
+| Fichier | Description |
 |---|---|
-| `01-ai-fundamentals.md` | Introduction to Artificial Intelligence |
-| `02-machine-learning.md` | Machine Learning fundamentals |
-| `03-ai-and-cybersecurity.md` | Artificial Intelligence in Cybersecurity |
-| `04-deep-learning-for-cybersecurity.md` | Deep Learning applications in Cybersecurity |
-| `phishing-detection-methodology.md` | Project methodology and detection approach |
+| `phishing-detection-methodology.md` | Présentation de la méthodologie du projet et de l'approche de détection |
 
-## Documentation Goals
+## Objectifs de la documentation
 
-- Present the theoretical foundations relevant to the project.
-- Explain phishing threats in the context of generative AI.
-- Document the Machine Learning techniques used.
-- Describe the detection methodology and experiments.
-- Record results, limitations, and technical decisions.
-
-Documentation is written in English for educational and portfolio purposes.
+- Présenter les fondements théoriques nécessaires à la compréhension du projet.
+- Expliquer les menaces liées au phishing dans le contexte de l'intelligence artificielle générative.
+- Documenter les techniques de Machine Learning utilisées.
+- Décrire la méthodologie de détection et les expériences réalisées.
+- Présenter les résultats, les limites et les choix techniques du projet.
