@@ -100,7 +100,18 @@ Le dépôt est organisé en plusieurs dossiers :
 - `results/` : résultats et visualisations.
 - `src/` : scripts Python.
 
-Les scripts de téléchargement et d'exploration sont également disponibles à la racine.
+Les scripts suivants sont également disponibles à la racine du dépôt :
+
+| Script | Description |
+|---|---|
+| `download_dataset.py` | Télécharge le jeu de données depuis Hugging Face et l'enregistre localement au format Parquet dans `datasets/raw/`. |
+| `explore_dataset.py` | Effectue une analyse exploratoire (*Exploratory Data Analysis – EDA*) : dimensions, colonnes, valeurs manquantes, doublons, distribution des classes et analyse par source. |
+
+**Ordre d'utilisation :**
+
+1. Exécuter `download_dataset.py` pour télécharger les données.
+2. Exécuter `explore_dataset.py` pour examiner leur structure et leurs caractéristiques.
+3. Continuer avec les scripts de validation et de prétraitement présents dans `src/`.
 
 ## 8. Utilisation responsable
 
