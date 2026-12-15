@@ -1,64 +1,61 @@
+
 # Scripts Python du projet
 
-Ce dossier contient les scripts Python réutilisables du projet **AI4CS – Phishing Detection**.
+Ce dossier contient les scripts Python du projet **AI4CS – Phishing Detection**.
 
-Ils permettent de réaliser les principales étapes du pipeline de Machine Learning, depuis la validation des données jusqu'à l'évaluation du modèle.
+Ils couvrent les principales étapes du pipeline de Machine Learning : validation des données, prétraitement, extraction des caractéristiques et évaluation des modèles.
 
 ## Contenu du dossier
 
 ### 1. `data_validation.py` — Validation des données
 
-Ce script vérifie la qualité et la structure du jeu de données.
+Vérifie la structure et la qualité du jeu de données brut :
 
-Il permet notamment de :
-
-- Vérifier la présence des colonnes nécessaires.
-- Contrôler les valeurs des étiquettes (*labels*).
-- Identifier les valeurs manquantes.
-- Détecter les corps d'e-mails vides.
-- Vérifier les lignes dupliquées.
-- Afficher la taille du jeu de données et la distribution des classes.
+- Présence des colonnes requises.
+- Validité des étiquettes (`label`).
+- Valeurs manquantes.
+- Corps d'e-mails vides.
+- Lignes dupliquées.
+- Taille du jeu de données et distribution des classes.
 
 ### 2. `data_preprocessing.py` — Prétraitement des données
 
-Ce script prépare les données avant leur utilisation par le modèle.
-
-Les opérations effectuées sont :
+Prépare les e-mails pour la classification :
 
 - Suppression des e-mails dont le corps est vide.
 - Remplacement des sujets manquants par des chaînes vides.
-- Combinaison du sujet et du corps de l'e-mail.
-- Conservation du contenu textuel et de son étiquette.
-- Enregistrement du jeu de données préparé dans `datasets/processed/emails_clean.parquet`.
+- Combinaison du sujet et du corps dans `email_content`.
+- Conservation des colonnes `email_content` et `label`.
+- Enregistrement dans `datasets/processed/emails_clean.parquet`.
 
 ### 3. `feature_extraction.py` — Extraction des caractéristiques et classification
 
-Ce script réalise le premier pipeline expérimental de classification.
+Réalise l'expérience de classification principale :
 
-Il comprend :
+- Séparation stratifiée en trois ensembles : entraînement (60 %), validation (20 %) et test (20 %).
+- Extraction des caractéristiques textuelles avec TF-IDF (`max_features=20000`).
+- Entraînement d'un modèle Logistic Regression.
+- Comparaison des seuils de décision sur l'ensemble de validation.
+- Sélection du seuil ayant le meilleur F1-score parmi les seuils testés.
+- Évaluation finale sur l'ensemble de test.
+- Calcul de l'Accuracy, Precision, Recall, F1-score et ROC-AUC.
+- Affichage de la matrice de confusion et de la courbe ROC.
 
-- La séparation des données en ensembles d'entraînement (80 %) et de test (20 %).
-- L'extraction des caractéristiques textuelles avec TF-IDF (`max_features=20000`).
-- L'entraînement d'un modèle Logistic Regression.
-- Le calcul de l'Accuracy, de la Precision, du Recall et du F1-score.
-- L'affichage de la matrice de confusion.
-- La comparaison de plusieurs seuils de décision.
-- Le calcul du ROC-AUC et l'affichage de la courbe ROC.
+Le vocabulaire TF-IDF est appris uniquement sur les données d'entraînement. Les données de validation et de test sont transformées avec ce même vocabulaire.
 
 ### 4. `source_evaluation.py` — Évaluation par source
 
-Ce script étudie la capacité de généralisation du modèle à une source de données non observée pendant l'entraînement.
+Étudie la capacité de généralisation du modèle à une source d'e-mails absente de l'entraînement.
 
 L'expérience utilise **TREC-07** comme source de test :
 
-- Les autres sources sont utilisées pour l'entraînement.
-- TREC-07 est entièrement réservé au test.
-- Les caractéristiques textuelles sont extraites avec TF-IDF.
-- Un modèle Logistic Regression est entraîné sur les autres sources.
-- Les performances sont évaluées sur TREC-07.
-- Plusieurs seuils de décision sont comparés.
+- Les autres sources constituent les données de développement et d'entraînement.
+- Une partie des données des sources d'entraînement est réservée à la validation.
+- Le seuil de décision est sélectionné à partir des résultats de validation.
+- Le modèle final est réentraîné sur toutes les sources autres que TREC-07.
+- L'évaluation finale est réalisée sur TREC-07, jamais utilisé pour choisir le seuil.
 
-Cette approche permet d'étudier les performances du modèle sur une source différente de celles utilisées pour son apprentissage.
+Cette expérience permet d'étudier la généralisation du modèle à une source de données non observée pendant son apprentissage.
 
 ## Technologies utilisées
 
@@ -71,21 +68,29 @@ Cette approche permet d'étudier les performances du modèle sur une source diff
 
 ## Ordre d'exécution
 
-Pour reproduire le pipeline principal, les scripts peuvent être exécutés dans l'ordre suivant :
+Pour reproduire le pipeline principal :
 
 1. `data_validation.py`
 2. `data_preprocessing.py`
 3. `feature_extraction.py`
 
-Le script `source_evaluation.py` constitue une expérience complémentaire indépendante, qui utilise directement le jeu de données brut.
+L'expérience complémentaire par source peut être exécutée indépendamment :
+
+4. `source_evaluation.py`
 
 ## Données nécessaires
-
-Les scripts utilisent les chemins suivants :
 
 - Données brutes : `datasets/raw/emails.parquet`
 - Données préparées : `datasets/processed/emails_clean.parquet`
 
-Ces fichiers sont stockés localement et ne sont pas versionnés dans Git.
+Ces fichiers sont stockés localement et exclus du versionnement Git.
 
-**Remarque méthodologique :** les comparaisons de seuils présentes dans les scripts sont exploratoires, car elles utilisent les probabilités calculées sur le jeu de test. Le choix définitif du seuil devra être effectué à partir d'un ensemble de validation indépendant.
+## Remarque sur les classes
+
+Le jeu de données regroupe les e-mails légitimes (`0`) et une classe combinée de phishing/spam (`1`). Le projet ne doit donc pas présenter les résultats comme ceux d'un détecteur de phishing pur.
+
+## Remarque méthodologique
+
+Les ensembles de validation servent aux décisions de développement, notamment au choix du seuil. Les ensembles de test restent réservés à l'évaluation finale.
+
+L'évaluation par source sur TREC-07 complète l'évaluation aléatoire en mesurant les performances sur une source entièrement absente des données d'entraînement.

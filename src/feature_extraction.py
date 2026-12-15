@@ -133,12 +133,16 @@ def train_model(X_train_tfidf, y_train):
 # 6. THRESHOLD ANALYSIS
 # ==================================================
 
+
 def analyze_thresholds(model, X_val_tfidf, y_val):
-    """Compare classification thresholds using validation data."""
+    """Compare thresholds and select the best one using validation data."""
 
     y_val_prob = model.predict_proba(X_val_tfidf)[:, 1]
 
     print("\n=== VALIDATION: THRESHOLD ANALYSIS ===")
+
+    best_threshold = None
+    best_f1 = -1
 
     for threshold in THRESHOLDS:
 
@@ -164,21 +168,32 @@ def analyze_thresholds(model, X_val_tfidf, y_val):
         print("Confusion Matrix:")
         print(confusion_matrix(y_val, y_pred))
 
+        if f1 > best_f1:
+            best_f1 = f1
+            best_threshold = threshold
+
+    print("\nSelected threshold:", best_threshold)
+    print("Best validation F1-score:", round(best_f1, 4))
+
+    return best_threshold
+
 
 # ==================================================
 # 7. FINAL MODEL EVALUATION
 # ==================================================
 
-def evaluate_model(model, X_test_tfidf, y_test):
+
+def evaluate_model(model, X_test_tfidf, y_test, threshold):
     """Evaluate the model on the untouched test dataset."""
 
-    y_pred = model.predict(X_test_tfidf)
-
     y_prob = model.predict_proba(X_test_tfidf)[:, 1]
+
+    y_pred = (y_prob >= threshold).astype(int)
 
     accuracy = accuracy_score(y_test, y_pred)
 
     print("\n=== FINAL TEST EVALUATION ===")
+    print("Selected threshold:", threshold)
     print("Accuracy:", accuracy)
     print("Accuracy (%):", accuracy * 100)
 
@@ -186,7 +201,11 @@ def evaluate_model(model, X_test_tfidf, y_test):
     print(confusion_matrix(y_test, y_pred))
 
     print("\n=== CLASSIFICATION REPORT ===")
-    print(classification_report(y_test, y_pred))
+    print(classification_report(
+        y_test,
+        y_pred,
+        zero_division=0
+    ))
 
     return y_prob
 
@@ -264,12 +283,17 @@ def main():
 
     model = train_model(X_train_tfidf, y_train)
 
-    analyze_thresholds(model, X_val_tfidf, y_val)
+    selected_threshold = analyze_thresholds(
+        model,
+        X_val_tfidf,
+        y_val
+    )
 
     y_prob = evaluate_model(
         model,
         X_test_tfidf,
-        y_test
+        y_test,
+        selected_threshold
     )
 
     plot_roc_curve(y_test, y_prob)
