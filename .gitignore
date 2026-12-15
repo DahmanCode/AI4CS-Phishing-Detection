@@ -1,2 +1,5 @@
 datasets/raw/
 datasets/processed/
+__pycache__/
+*.py[cod]
+results/error_analysis/*.csv
