@@ -1,152 +1,281 @@
 
 from pathlib import Path
+
 import pandas as pd
+import matplotlib.pyplot as plt
 
 from sklearn.model_selection import train_test_split
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score
-from sklearn.metrics import classification_report, confusion_matrix
+
 from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
     precision_score,
     recall_score,
-    f1_score
+    f1_score,
+    roc_curve,
+    roc_auc_score
 )
-from sklearn.metrics import roc_curve, roc_auc_score
-import matplotlib.pyplot as plt
 
 
+# ==================================================
+# 1. PROJECT CONFIGURATION
+# ==================================================
 
-# Project paths
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DATASET_PATH = PROJECT_ROOT / "datasets" / "processed" / "emails_clean.parquet"
 
-# Load cleaned dataset
-df = pd.read_parquet(DATASET_PATH)
-
-X = df["email_content"]
-y = df["label"]
-
-# Split data: 80% training, 20% testing
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.20,
-    random_state=42,
-    stratify=y
+DATASET_PATH = (
+    PROJECT_ROOT / "datasets" / "processed" / "emails_clean.parquet"
 )
 
-print("Training samples:", len(X_train))
-print("Testing samples:", len(X_test))
-print("-----------------------------")
+RANDOM_STATE = 42
+MAX_FEATURES = 20000
 
-# Initialize TF-IDF
-vectorizer = TfidfVectorizer(max_features=20000)
-
-# Learn vocabulary and transform training emails
-X_train_tfidf = vectorizer.fit_transform(X_train)
-
-# Transform testing emails using the same vocabulary
-X_test_tfidf = vectorizer.transform(X_test)
-
-# print("\nTF-IDF completed.")
-# print("Training matrix shape:", X_train_tfidf.shape)
-# print("Testing matrix shape:", X_test_tfidf.shape)
-# print("Vocabulary size:", len(vectorizer.vocabulary_))
-
-# print("\nFirst 20 features:")
-# print(vectorizer.get_feature_names_out()[:20])
-
-# print("Matrix type:", type(X_train_tfidf))
-# print("Non-zero values:", X_train_tfidf.nnz)
-# print("Density:", X_train_tfidf.nnz / (
-#     X_train_tfidf.shape[0] * X_train_tfidf.shape[1]
-# ))
-
-# # Inspect vocabulary
-# print("\nTotal vocabulary:", len(vectorizer.vocabulary_))
-
-# # Inspect some selected words
-# print("\nSelected words:")
-# print(vectorizer.get_feature_names_out()[:50])
-
-# # Inspect a specific word
-# word = "password"
-
-# if word in vectorizer.vocabulary_:
-#     print(f"\n'{word}' is in the vocabulary.")
-# else:
-#     print(f"\n'{word}' is not in the vocabulary.")
+THRESHOLDS = [0.3, 0.4, 0.5, 0.6, 0.7]
 
 
+# ==================================================
+# 2. DATA LOADING
+# ==================================================
 
-model = LogisticRegression(max_iter=1000)
+def load_dataset():
+    """Load the cleaned email dataset."""
 
-model.fit(X_train_tfidf, y_train)
+    if not DATASET_PATH.exists():
+        raise FileNotFoundError(
+            f"Dataset not found: {DATASET_PATH}"
+        )
 
-print("Model training completed!")
+    df = pd.read_parquet(DATASET_PATH)
 
-y_pred = model.predict(X_test_tfidf)
+    if not {"email_content", "label"}.issubset(df.columns):
+        raise ValueError("Required columns are missing.")
 
-accuracy = accuracy_score(y_test, y_pred)
-
-print("\n=== MODEL EVALUATION ===")
-print("Accuracy:", accuracy)
-print("Accuracy (%):", accuracy * 100)
-
-print("\n=== CONFUSION MATRIX ===")
-print(confusion_matrix(y_test, y_pred))
-
-print("\n=== CLASSIFICATION REPORT ===")
-print(classification_report(y_test, y_pred))
-
-# Get probabilities for class 1
-y_prob = model.predict_proba(X_test_tfidf)[:, 1]
-
-# Compare different classification thresholds
-thresholds = [0.3, 0.4, 0.5, 0.6, 0.7]
-
-for threshold in thresholds:
-
-    y_pred_threshold = (y_prob >= threshold).astype(int)
-
-    precision = precision_score(y_test, y_pred_threshold)
-    recall = recall_score(y_test, y_pred_threshold)
-    f1 = f1_score(y_test, y_pred_threshold)
-
-    print(f"\nThreshold: {threshold}")
-    print(f"Precision: {precision:.4f}")
-    print(f"Recall:    {recall:.4f}")
-    print(f"F1-score:  {f1:.4f}")
-
-    print("Confusion Matrix:")
-    print(confusion_matrix(y_test, y_pred_threshold))
+    return df
 
 
-# Calculate ROC-AUC
-roc_auc = roc_auc_score(y_test, y_prob)
+# ==================================================
+# 3. DATA SPLITTING
+# ==================================================
 
-# Calculate ROC curve points
-fpr, tpr, roc_thresholds = roc_curve(y_test, y_prob)
+def split_dataset(X, y):
+    """Split data into training, validation and testing sets."""
 
-print("\n=== ROC-AUC ===")
-print(f"ROC-AUC: {roc_auc:.4f}")
+    # First split: 80% temporary training, 20% testing
+    X_train_val, X_test, y_train_val, y_test = train_test_split(
+        X,
+        y,
+        test_size=0.20,
+        random_state=RANDOM_STATE,
+        stratify=y
+    )
+
+    # Second split: 60% training, 20% validation
+    X_train, X_val, y_train, y_val = train_test_split(
+        X_train_val,
+        y_train_val,
+        test_size=0.25,
+        random_state=RANDOM_STATE,
+        stratify=y_train_val
+    )
+
+    print("\n=== DATA SPLITTING ===")
+    print("Training samples:", len(X_train))
+    print("Validation samples:", len(X_val))
+    print("Testing samples:", len(X_test))
+
+    return X_train, X_val, X_test, y_train, y_val, y_test
 
 
-plt.figure(figsize=(7, 5))
+# ==================================================
+# 4. FEATURE EXTRACTION
+# ==================================================
 
-plt.plot(
-    fpr,
-    tpr,
-    label=f"Logistic Regression (AUC = {roc_auc:.4f})"
-)
+def extract_features(X_train, X_val, X_test):
+    """Convert email text into TF-IDF numerical features."""
 
-plt.plot([0, 1], [0, 1], linestyle="--", label="Random Classifier")
+    vectorizer = TfidfVectorizer(
+        max_features=MAX_FEATURES
+    )
 
-plt.xlabel("False Positive Rate")
-plt.ylabel("True Positive Rate")
-plt.title("ROC Curve")
-plt.legend()
-plt.grid(True)
+    X_train_tfidf = vectorizer.fit_transform(X_train)
+    X_val_tfidf = vectorizer.transform(X_val)
+    X_test_tfidf = vectorizer.transform(X_test)
 
-plt.show()
+    print("\n=== TF-IDF COMPLETED ===")
+    print("Vocabulary size:", len(vectorizer.vocabulary_))
+    print("Training matrix:", X_train_tfidf.shape)
+    print("Validation matrix:", X_val_tfidf.shape)
+    print("Testing matrix:", X_test_tfidf.shape)
+
+    return vectorizer, X_train_tfidf, X_val_tfidf, X_test_tfidf
+
+
+# ==================================================
+# 5. MODEL TRAINING
+# ==================================================
+
+def train_model(X_train_tfidf, y_train):
+    """Train the Logistic Regression classifier."""
+
+    model = LogisticRegression(max_iter=1000)
+
+    model.fit(X_train_tfidf, y_train)
+
+    print("\nModel training completed!")
+
+    return model
+
+
+# ==================================================
+# 6. THRESHOLD ANALYSIS
+# ==================================================
+
+def analyze_thresholds(model, X_val_tfidf, y_val):
+    """Compare classification thresholds using validation data."""
+
+    y_val_prob = model.predict_proba(X_val_tfidf)[:, 1]
+
+    print("\n=== VALIDATION: THRESHOLD ANALYSIS ===")
+
+    for threshold in THRESHOLDS:
+
+        y_pred = (y_val_prob >= threshold).astype(int)
+
+        precision = precision_score(
+            y_val, y_pred, zero_division=0
+        )
+
+        recall = recall_score(
+            y_val, y_pred, zero_division=0
+        )
+
+        f1 = f1_score(
+            y_val, y_pred, zero_division=0
+        )
+
+        print(f"\nThreshold: {threshold}")
+        print(f"Precision: {precision:.4f}")
+        print(f"Recall:    {recall:.4f}")
+        print(f"F1-score:  {f1:.4f}")
+
+        print("Confusion Matrix:")
+        print(confusion_matrix(y_val, y_pred))
+
+
+# ==================================================
+# 7. FINAL MODEL EVALUATION
+# ==================================================
+
+def evaluate_model(model, X_test_tfidf, y_test):
+    """Evaluate the model on the untouched test dataset."""
+
+    y_pred = model.predict(X_test_tfidf)
+
+    y_prob = model.predict_proba(X_test_tfidf)[:, 1]
+
+    accuracy = accuracy_score(y_test, y_pred)
+
+    print("\n=== FINAL TEST EVALUATION ===")
+    print("Accuracy:", accuracy)
+    print("Accuracy (%):", accuracy * 100)
+
+    print("\n=== CONFUSION MATRIX ===")
+    print(confusion_matrix(y_test, y_pred))
+
+    print("\n=== CLASSIFICATION REPORT ===")
+    print(classification_report(y_test, y_pred))
+
+    return y_prob
+
+
+# ==================================================
+# 8. ROC CURVE AND ROC-AUC
+# ==================================================
+
+def plot_roc_curve(y_test, y_prob):
+    """Calculate ROC-AUC and display the ROC curve."""
+
+    roc_auc = roc_auc_score(y_test, y_prob)
+
+    fpr, tpr, _ = roc_curve(y_test, y_prob)
+
+    print("\n=== ROC-AUC ===")
+    print(f"ROC-AUC: {roc_auc:.4f}")
+
+    plt.figure(figsize=(7, 5))
+
+    plt.plot(
+        fpr,
+        tpr,
+        label=f"Logistic Regression (AUC = {roc_auc:.4f})"
+    )
+
+    plt.plot(
+        [0, 1],
+        [0, 1],
+        linestyle="--",
+        label="Random Classifier"
+    )
+
+    plt.xlabel("False Positive Rate")
+    plt.ylabel("True Positive Rate")
+    plt.title("ROC Curve")
+
+    plt.legend()
+    plt.grid(True)
+    plt.tight_layout()
+
+    plt.show()
+
+
+# ==================================================
+# 9. MAIN EXECUTION
+# ==================================================
+
+def main():
+
+    print("=== EMAIL CLASSIFICATION PIPELINE ===")
+
+    df = load_dataset()
+
+    print("Dataset shape:", df.shape)
+
+    X = df["email_content"]
+    y = df["label"]
+
+    (
+        X_train,
+        X_val,
+        X_test,
+        y_train,
+        y_val,
+        y_test
+    ) = split_dataset(X, y)
+
+    (
+        vectorizer,
+        X_train_tfidf,
+        X_val_tfidf,
+        X_test_tfidf
+    ) = extract_features(X_train, X_val, X_test)
+
+    model = train_model(X_train_tfidf, y_train)
+
+    analyze_thresholds(model, X_val_tfidf, y_val)
+
+    y_prob = evaluate_model(
+        model,
+        X_test_tfidf,
+        y_test
+    )
+
+    plot_roc_curve(y_test, y_prob)
+
+    print("\n=== PIPELINE COMPLETED ===")
+
+
+if __name__ == "__main__":
+    main()
