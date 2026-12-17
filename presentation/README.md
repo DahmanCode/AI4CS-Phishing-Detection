@@ -62,6 +62,31 @@ La courbe ROC évalue la capacité du modèle à distinguer les deux classes. Le
 
 Cette courbe représente la relation entre la Precision et le Recall. L'Average Precision obtenu sur le jeu de test est de **0.9959**.
 
+## Visualisation du fonctionnement du modèle
+
+Ces graphiques illustrent les principales étapes du fonctionnement de notre système de détection des e-mails.
+
+### 1. Fonction Sigmoïde (Sigmoid Function)
+
+![Fonction Sigmoïde](graphics/sigmoid_function.png)
+
+Cette fonction transforme le score calculé par Logistic Regression en une probabilité comprise entre 0 et 1. Le seuil de décision utilisé dans notre expérience est 0.5.
+
+### 2. Représentation TF-IDF
+
+![Visualisation TF-IDF](graphics/tfidf_visualization.png)
+
+Cette visualisation illustre la transformation du texte des e-mails en caractéristiques numériques (*Numerical Features*) grâce à TF-IDF. Les exemples présentés sont illustratifs.
+
+### 3. Architecture du pipeline de classification
+
+![Pipeline du modèle](graphics/model_pipeline.png)
+
+Ce schéma présente le fonctionnement général du système : réception de l'e-mail, prétraitement, extraction des caractéristiques avec TF-IDF, classification avec Logistic Regression et prédiction finale.
+
+- Classe 0 : e-mail légitime.
+- Classe 1 : catégorie positive regroupant le phishing et le spam.
+
 ## Évaluation sur une source non observée (Unseen-Source Evaluation)
 
 Afin d'évaluer la capacité de généralisation du modèle (*Generalization*), une deuxième expérience a été réalisée en séparant les données selon leur source.
