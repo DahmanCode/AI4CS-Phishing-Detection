@@ -16,7 +16,9 @@ from sklearn.metrics import (
     recall_score,
     f1_score,
     roc_curve,
-    roc_auc_score
+    roc_auc_score,
+    precision_recall_curve,
+    average_precision_score
 )
 
 
@@ -34,6 +36,9 @@ RANDOM_STATE = 42
 MAX_FEATURES = 20000
 
 THRESHOLDS = [0.3, 0.4, 0.5, 0.6, 0.7]
+
+GRAPHICS_DIR = PROJECT_ROOT / "presentation" / "graphics"
+GRAPHICS_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # ==================================================
@@ -246,6 +251,45 @@ def plot_roc_curve(y_test, y_prob):
     plt.legend()
     plt.grid(True)
     plt.tight_layout()
+    output_path = GRAPHICS_DIR / "roc_curve.png"
+    plt.savefig(output_path, dpi=300, bbox_inches="tight")
+    print(f"ROC curve saved to: {output_path}")
+
+    plt.show()
+
+
+# ==================================================
+# 9. PRECISION-RECALL CURVE
+# ==================================================
+
+def plot_precision_recall_curve(y_test, y_prob):
+    """Calculate Average Precision and save the Precision-Recall curve."""
+
+    precision, recall, _ = precision_recall_curve(y_test, y_prob)
+
+    average_precision = average_precision_score(y_test, y_prob)
+
+    print("\n=== PRECISION-RECALL ===")
+    print(f"Average Precision: {average_precision:.4f}")
+
+    plt.figure(figsize=(7, 5))
+
+    plt.plot(
+        recall,
+        precision,
+        label=f"Logistic Regression (AP = {average_precision:.4f})"
+    )
+
+    plt.xlabel("Recall")
+    plt.ylabel("Precision")
+    plt.title("Precision-Recall Curve")
+
+    plt.legend()
+    plt.grid(True)
+    plt.tight_layout()
+    output_path = GRAPHICS_DIR / "precision_recall_curve.png"
+    plt.savefig(output_path, dpi=300, bbox_inches="tight")
+    print(f"Precision-Recall curve saved to: {output_path}")
 
     plt.show()
 
@@ -297,6 +341,8 @@ def main():
     )
 
     plot_roc_curve(y_test, y_prob)
+
+    plot_precision_recall_curve(y_test, y_prob)
 
     print("\n=== PIPELINE COMPLETED ===")
 

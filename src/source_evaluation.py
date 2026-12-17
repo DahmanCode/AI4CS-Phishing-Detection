@@ -3,6 +3,9 @@ from pathlib import Path
 
 import pandas as pd
 
+import matplotlib.pyplot as plt
+from sklearn.metrics import ConfusionMatrixDisplay
+
 from sklearn.model_selection import train_test_split
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -27,6 +30,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATASET_PATH = (
     PROJECT_ROOT / "datasets" / "raw" / "emails.parquet"
 )
+
+GRAPHICS_DIR = PROJECT_ROOT / "presentation" / "graphics"
+GRAPHICS_DIR.mkdir(parents=True, exist_ok=True)
+
+RANDOM_SPLIT_ACCURACY = 0.9758019826
 
 TEST_SOURCE = "TREC-07"
 
@@ -242,6 +250,80 @@ def train_final_model(train_df):
 
 
 # ==================================================
+# 8. VISUALIZATION FUNCTIONS
+# ==================================================
+
+def plot_source_confusion_matrix(y_test, y_pred):
+    """Generate and save the TREC-07 confusion matrix."""
+
+    fig, ax = plt.subplots(figsize=(7, 6))
+
+    ConfusionMatrixDisplay.from_predictions(
+        y_test,
+        y_pred,
+        display_labels=["Legitimate", "Positive"],
+        cmap="Blues",
+        ax=ax
+    )
+
+    ax.set_title("Confusion Matrix - TREC-07 Unseen Source")
+    plt.tight_layout()
+
+    output_path = GRAPHICS_DIR / "confusion_matrix_trec07.png"
+
+    plt.savefig(output_path, dpi=300, bbox_inches="tight")
+    print(f"\nConfusion matrix saved to: {output_path}")
+
+    plt.show()
+    plt.close(fig)
+
+
+def plot_accuracy_comparison(source_accuracy):
+    """Compare random-split and unseen-source accuracy."""
+
+    experiments = [
+        "Random Split",
+        "Unseen Source (TREC-07)"
+    ]
+
+    accuracies = [
+        RANDOM_SPLIT_ACCURACY * 100,
+        source_accuracy * 100
+    ]
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    bars = ax.bar(
+        experiments,
+        accuracies,
+        width=0.55
+    )
+
+    ax.set_title("Model Accuracy Comparison")
+    ax.set_ylabel("Accuracy (%)")
+    ax.set_ylim(0, 105)
+
+    ax.bar_label(
+        bars,
+        fmt="%.2f%%",
+        padding=5
+    )
+
+    ax.grid(axis="y", linestyle="--", alpha=0.4)
+    ax.set_axisbelow(True)
+
+    plt.tight_layout()
+
+    output_path = GRAPHICS_DIR / "accuracy_comparison.png"
+
+    plt.savefig(output_path, dpi=300, bbox_inches="tight")
+    print(f"\nAccuracy comparison saved to: {output_path}")
+
+    plt.show()
+    plt.close(fig)
+
+
+# ==================================================
 # 8. FINAL SOURCE EVALUATION
 # ==================================================
 
@@ -262,12 +344,18 @@ def evaluate_on_unseen_source(
 
     y_pred = (y_prob >= threshold).astype(int)
 
+    plot_source_confusion_matrix(y_test, y_pred)
+
     print("\n=== FINAL SOURCE-BASED EVALUATION ===")
 
     print("Test source:", TEST_SOURCE)
     print("Selected threshold:", threshold)
 
-    print("\nAccuracy:", accuracy_score(y_test, y_pred))
+    source_accuracy = accuracy_score(y_test, y_pred)
+
+    print("\nAccuracy:", source_accuracy)
+
+    plot_accuracy_comparison(source_accuracy)
 
     print("\nConfusion Matrix:")
     print(confusion_matrix(y_test, y_pred))
