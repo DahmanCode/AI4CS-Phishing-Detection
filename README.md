@@ -32,6 +32,41 @@ La partie pratique comprend :
 - Étude et sélection du seuil de décision à partir des données de validation.
 - Évaluation sur une source absente de l'entraînement.
 
+### Fonctionnement du système
+
+Le système suit plusieurs étapes pour classifier les courriels :
+
+1. **Chargement des données :** récupération du jeu de données contenant des courriels légitimes et des courriels de phishing/spam.
+
+2. **Prétraitement (Data Preprocessing) :** suppression des courriels dont le corps est vide, nettoyage des sujets et combinaison du sujet avec le contenu du message.
+
+3. **Extraction des caractéristiques (Feature Extraction) :** transformation du texte en valeurs numériques avec TF-IDF. Le vocabulaire est limité à 20 000 caractéristiques.
+
+4. **Entraînement (Model Training) :** apprentissage du modèle Logistic Regression à partir des données d'entraînement.
+
+5. **Sélection du seuil (Threshold Selection) :** comparaison de plusieurs seuils sur les données de validation afin de sélectionner celui qui donne le meilleur F1-score.
+
+6. **Classification (Prediction) :** le modèle estime la probabilité qu'un courriel appartienne à la classe positive. Le seuil sélectionné permet de déterminer sa classe.
+
+7. **Évaluation (Evaluation) :** mesure des performances avec Accuracy, Precision, Recall, F1-score et ROC-AUC, puis analyse des erreurs.
+
+8. **Test sur une source inconnue :** une deuxième expérience réserve TREC-07 pour évaluer la capacité du modèle à généraliser à des courriels provenant d'une source jamais utilisée pendant l'entraînement.
+
+### Comment le modèle prend-il une décision ?
+
+Logistic Regression calcule un score à partir des caractéristiques TF-IDF du courriel.
+
+Ce score est transformé en une probabilité comprise entre 0 et 1 grâce à la fonction sigmoïde (*Sigmoid Function*).
+
+Le système utilise ensuite un seuil de décision (*Decision Threshold*) de 0,5 :
+
+- Probabilité supérieure ou égale à 0,5 : classe 1 (phishing/spam).
+- Probabilité inférieure à 0,5 : classe 0 (courriel légitime).
+
+Le seuil est sélectionné à partir des données de validation, et non des données de test.
+
+Pour consulter les diagrammes détaillés du fonctionnement du système, voir [Architecture du système](docs/system-architecture.md).
+
 ## 4. Jeu de données
 
 Le projet utilise le jeu de données Hugging Face :
