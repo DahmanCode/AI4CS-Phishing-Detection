@@ -133,6 +133,48 @@ def train_model(X_train_tfidf, y_train):
 
     return model
 
+# ==================================================
+# 6. MODEL FEATURE IMPORTANCE
+# ==================================================
+
+def plot_feature_importance(model, vectorizer, top_n=15):
+    """Visualize the strongest positive and negative TF-IDF coefficients."""
+
+    feature_names = vectorizer.get_feature_names_out()
+    coefficients = model.coef_[0]
+
+    # Strongest positive coefficients: Class 1
+    positive_indices = coefficients.argsort()[-top_n:][::-1]
+
+    # Strongest negative coefficients: Class 0
+    negative_indices = coefficients.argsort()[:top_n]
+
+    positive_words = feature_names[positive_indices]
+    positive_values = coefficients[positive_indices]
+
+    negative_words = feature_names[negative_indices]
+    negative_values = coefficients[negative_indices]
+
+    fig, axes = plt.subplots(1, 2, figsize=(14, 7))
+
+    axes[0].barh(positive_words[::-1], positive_values[::-1])
+    axes[0].set_title("Words associated with Class 1")
+    axes[0].set_xlabel("Positive coefficient")
+
+    axes[1].barh(negative_words, negative_values)
+    axes[1].set_title("Words associated with Class 0")
+    axes[1].set_xlabel("Negative coefficient")
+
+    fig.suptitle("Logistic Regression — Feature Importance")
+    plt.tight_layout()
+
+    output_path = GRAPHICS_DIR / "feature_importance.png"
+    plt.savefig(output_path, dpi=300, bbox_inches="tight")
+
+    print(f"Feature importance saved to: {output_path}")
+
+    plt.show()
+
 
 # ==================================================
 # 6. THRESHOLD ANALYSIS
@@ -326,6 +368,8 @@ def main():
     ) = extract_features(X_train, X_val, X_test)
 
     model = train_model(X_train_tfidf, y_train)
+    
+    plot_feature_importance(model, vectorizer)
 
     selected_threshold = analyze_thresholds(
         model,

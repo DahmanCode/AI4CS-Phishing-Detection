@@ -87,6 +87,17 @@ Ce schéma présente le fonctionnement général du système : réception de l'e
 - Classe 0 : e-mail légitime.
 - Classe 1 : catégorie positive regroupant le phishing et le spam.
 
+### 4. Importance des caractéristiques (Feature Importance)
+
+![Importance des caractéristiques](graphics/feature_importance.png)
+
+Ce graphique présente les mots ayant les coefficients les plus élevés dans le modèle Logistic Regression.
+
+- Les coefficients positifs indiquent une association avec la classe 1 (phishing et spam).
+- Les coefficients négatifs indiquent une association avec la classe 0 (e-mails légitimes).
+
+Cette visualisation permet de mieux comprendre les caractéristiques utilisées par le modèle. Ces associations statistiques ne représentent pas des relations de causalité.
+
 ## Évaluation sur une source non observée (Unseen-Source Evaluation)
 
 Afin d'évaluer la capacité de généralisation du modèle (*Generalization*), une deuxième expérience a été réalisée en séparant les données selon leur source.
