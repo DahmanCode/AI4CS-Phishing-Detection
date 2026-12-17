@@ -126,6 +126,7 @@ Elle met également en évidence les limites d'une évaluation reposant uniqueme
 Le dépôt est organisé de la manière suivante :
 
 ```text
+
 AI4CS-Phishing-Detection/
 │
 ├── datasets/
@@ -134,34 +135,59 @@ AI4CS-Phishing-Detection/
 │
 ├── docs/
 ├── notebooks/
+│
 ├── presentation/
+│   ├── graphics/
+│   │   ├── accuracy_comparison.png
+│   │   ├── confusion_matrix_test.png
+│   │   ├── confusion_matrix_trec07.png
+│   │   ├── feature_importance.png
+│   │   ├── model_pipeline.png
+│   │   ├── precision_recall_curve.png
+│   │   ├── roc_curve.png
+│   │   ├── sigmoid_function.png
+│   │   ├── tfidf_visualization.png
+│   │   └── validation_threshold_comparison.png
+│   └── README.md
+│
 ├── results/
 │
 ├── src/
 │   ├── README.md
-│   ├── data_validation.py
+│   ├── analyze_error_patterns.py
+│   ├── compare_error_patterns.py
 │   ├── data_preprocessing.py
+│   ├── data_validation.py
+│   ├── error_analysis.py
 │   ├── feature_extraction.py
+│   ├── model_visualization.py
 │   └── source_evaluation.py
 │
 ├── .gitignore
 ├── README.md
 ├── download_dataset.py
 └── explore_dataset.py
+
 ```
 
 Les dossiers `datasets/raw/` et `datasets/processed/` contiennent les données locales et sont exclus du versionnement Git.
 
 ### Scripts principaux
 
+
 | Script | Description |
 |---|---|
-| `download_dataset.py` | Télécharge le jeu de données depuis Hugging Face et l'enregistre au format Parquet. |
-| `explore_dataset.py` | Effectue une analyse exploratoire (*Exploratory Data Analysis – EDA*) : dimensions, colonnes, valeurs manquantes, doublons, distribution des classes et analyse par source. |
+| `download_dataset.py` | Télécharge le jeu de données depuis Hugging Face. |
+| `explore_dataset.py` | Réalise l'analyse exploratoire des données (EDA). |
 | `src/data_validation.py` | Vérifie la structure et la qualité des données. |
-| `src/data_preprocessing.py` | Nettoie et prépare le contenu des courriels pour la classification. |
-| `src/feature_extraction.py` | Réalise la vectorisation TF-IDF, l'entraînement et l'évaluation du modèle principal. |
-| `src/source_evaluation.py` | Évalue la généralisation du modèle sur une source non vue, TREC-07. |
+| `src/data_preprocessing.py` | Nettoie et prépare le contenu des courriels. |
+| `src/feature_extraction.py` | Applique TF-IDF, entraîne Logistic Regression et évalue le modèle principal. |
+| `src/source_evaluation.py` | Évalue la généralisation sur la source indépendante TREC-07. |
+| `src/error_analysis.py` | Extrait et analyse les erreurs de classification. |
+| `src/analyze_error_patterns.py` | Identifie les caractéristiques fréquentes dans les erreurs. |
+| `src/compare_error_patterns.py` | Compare les tendances des faux positifs et faux négatifs. |
+| `src/model_visualization.py` | Génère des visualisations expliquant le fonctionnement du modèle. |
+
 
 ### Ordre d'exécution
 
@@ -184,13 +210,26 @@ Il vise à étudier les méthodes de détection des courriels frauduleux ainsi q
 
 ## 9. État du projet
 
-Le projet est en cours de développement.
+Les principales étapes du projet ont été réalisées :
 
-Les prochaines étapes concernent notamment :
+- Exploration, validation et prétraitement des données.
+- Vectorisation TF-IDF et entraînement du modèle Logistic Regression.
+- Évaluation avec une séparation aléatoire stratifiée.
+- Évaluation sur une source indépendante (TREC-07).
+- Analyse des faux positifs et des faux négatifs.
+- Création de visualisations des résultats et du fonctionnement du modèle.
 
-- L'analyse détaillée des erreurs de classification.
-- L'étude des faux positifs et des faux négatifs.
-- La création de visualisations complémentaires.
-- L'expérimentation avec d'autres algorithmes de Machine Learning.
-- L'amélioration des performances et de la capacité de généralisation du modèle.
-- L'approfondissement de la documentation technique.
+### Limites actuelles
+
+- La classe positive regroupe le phishing et le spam.
+- Le modèle utilise uniquement le sujet et le corps des courriels.
+- Les métadonnées de l'expéditeur, la date et les informations sur les URL ne sont pas utilisées.
+- Les performances diminuent sur TREC-07, ce qui montre une difficulté de généralisation à des sources différentes.
+
+### Perspectives
+
+- Distinguer le phishing du spam grâce à des étiquettes plus précises.
+- Intégrer des caractéristiques supplémentaires, notamment les URL et les informations sur l'expéditeur.
+- Comparer Logistic Regression à d'autres algorithmes.
+- Évaluer le système sur d'autres sources indépendantes.
+- Étudier des méthodes pour réduire les faux positifs et les faux négatifs.
