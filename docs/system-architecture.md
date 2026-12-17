@@ -55,3 +55,16 @@ Cette expérience évite que les courriels de TREC-07 interviennent dans l'appre
 - **Étiquettes :** classe 0 = courriel légitime ; classe 1 = classe combinée phishing/spam.
 
 En conséquence, les résultats actuels évaluent la classification des étiquettes du jeu de données (légitime contre phishing/spam). Ils ne doivent pas être interprétés comme une mesure validée de détection du phishing seul.
+
+## 4. Résultats expérimentaux
+
+Deux protocoles d'évaluation ont été réalisés :
+
+| Métrique | Séparation aléatoire | Test TREC-07 |
+|---|---:|---:|
+| Accuracy | 97.58 % | 90.63 % |
+| ROC-AUC | 0.9966 | 0.9704 |
+
+La séparation aléatoire donne de meilleures performances que l'évaluation sur TREC-07. Cette différence souligne la difficulté de généralisation du modèle à une source de courriels non vue pendant l'entraînement.
+
+Ces résultats doivent être interprétés en tenant compte de la limite des étiquettes : la classe positive regroupe le phishing et le spam.
