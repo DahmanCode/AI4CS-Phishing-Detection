@@ -186,6 +186,8 @@ AI4CS-Phishing-Detection/
 │   └── README.md
 │
 ├── results/
+│   └── models/
+│       └── email_classifier.pkl
 │
 ├── src/
 │   ├── README.md
@@ -195,6 +197,7 @@ AI4CS-Phishing-Detection/
 │   ├── data_validation.py
 │   ├── error_analysis.py
 │   ├── feature_extraction.py
+│   ├── predict_email.py
 │   ├── model_visualization.py
 │   └── source_evaluation.py
 │
@@ -222,6 +225,7 @@ Les dossiers `datasets/raw/` et `datasets/processed/` contiennent les données l
 | `src/analyze_error_patterns.py` | Identifie les caractéristiques fréquentes dans les erreurs. |
 | `src/compare_error_patterns.py` | Compare les tendances des faux positifs et faux négatifs. |
 | `src/model_visualization.py` | Génère des visualisations expliquant le fonctionnement du modèle. |
+| `src/predict_email.py` | Charge le modèle sauvegardé et permet de classifier un nouveau courriel. |
 
 
 ### Ordre d'exécution
@@ -236,6 +240,38 @@ Pour reproduire les expériences :
 6. Exécuter l'évaluation par source avec `src/source_evaluation.py`.
 
 Les deux dernières expériences peuvent être exécutées indépendamment après la préparation des données requises.
+
+### Tester un courriel avec le modèle sauvegardé
+
+Le projet inclut un modèle entraîné et sauvegardé dans :
+
+`results/models/email_classifier.pkl`
+
+Le script `src/predict_email.py` permet de tester un nouveau courriel sans réentraîner le modèle.
+
+**Lancement :**
+
+Depuis la racine du projet, exécuter :
+
+```bash
+python src/predict_email.py
+```
+
+**Étapes du test :**
+
+1. Saisir le sujet du courriel (*Email subject*).
+2. Coller le contenu complet du message (*Email body*).
+3. Appuyer sur `Ctrl + Z`, puis `Entrée` sous Windows pour terminer la saisie.
+4. Consulter le résultat affiché.
+
+**Résultat :**
+
+- `PHISHING / SPAM` : le modèle classe le courriel dans la classe positive.
+- `LEGITIMATE` : le modèle classe le courriel comme légitime.
+- `Phishing/Spam probability` : probabilité estimée par le modèle.
+- `Decision threshold` : seuil utilisé pour prendre la décision.
+
+**Remarque :** la classe positive regroupe le phishing et le spam. La probabilité affichée est une estimation du modèle, et non une garantie qu'un courriel est malveillant.
 
 ## 8. Utilisation responsable
 
