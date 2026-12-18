@@ -1,6 +1,6 @@
 
 from pathlib import Path
-
+import pickle
 import pandas as pd
 import matplotlib.pyplot as plt
 
@@ -39,6 +39,11 @@ THRESHOLDS = [0.3, 0.4, 0.5, 0.6, 0.7]
 
 GRAPHICS_DIR = PROJECT_ROOT / "presentation" / "graphics"
 GRAPHICS_DIR.mkdir(parents=True, exist_ok=True)
+
+MODEL_DIR = PROJECT_ROOT / "results" / "models"
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
+
+MODEL_PATH = MODEL_DIR / "email_classifier.pkl"
 
 
 # ==================================================
@@ -335,6 +340,19 @@ def plot_precision_recall_curve(y_test, y_prob):
 
     plt.show()
 
+def save_model(model, vectorizer, threshold):
+    """Save the trained model, vectorizer and threshold."""
+
+    artifacts = {
+        "model": model,
+        "vectorizer": vectorizer,
+        "threshold": threshold
+    }
+
+    with open(MODEL_PATH, "wb") as file:
+        pickle.dump(artifacts, file)
+
+    print(f"\nModel artifacts saved to: {MODEL_PATH}")
 
 # ==================================================
 # 9. MAIN EXECUTION
@@ -368,7 +386,7 @@ def main():
     ) = extract_features(X_train, X_val, X_test)
 
     model = train_model(X_train_tfidf, y_train)
-    
+
     plot_feature_importance(model, vectorizer)
 
     selected_threshold = analyze_thresholds(
@@ -376,6 +394,8 @@ def main():
         X_val_tfidf,
         y_val
     )
+
+    save_model(model, vectorizer, selected_threshold)
 
     y_prob = evaluate_model(
         model,
